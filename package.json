@@ -1,0 +1,59 @@
+{
+  "name": "@profullstack/web-critic",
+  "version": "0.1.0",
+  "description": "web.critic: an original cartoon couch duo reviews any domain you type in. Reads the site, writes a review-style gag, voices it, animates it and renders 5, 10 and 30 second promo videos (16:9, 9:16, 1:1). Every cast member is an agent with an OpenAgent record, OpenProfile and OpenPersona; new ones are generated with one click. API, CLI, MCP and PWA.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Profullstack, Inc.",
+  "homepage": "https://web.critic.pit.world",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/profullstack/web.critic.git"
+  },
+  "keywords": [
+    "cartoon",
+    "promo video",
+    "website review",
+    "animation",
+    "openpersona",
+    "openagent",
+    "mcp"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@10.34.6",
+  "bin": {
+    "web-critic": "bin/web-critic.js"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./art": "./src/art.js",
+    "./cast": "./src/cast.js",
+    "./server": "./src/app.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "DB_PATH=:memory: WEB_CRITIC_OFFLINE=1 node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@profullstack/ai-providers": "0.3.3",
+    "@profullstack/footer": "0.7.3",
+    "@profullstack/stack": "0.6.2",
+    "@profullstack/throttle": "0.5.2",
+    "@profullstack/x402-gateway": "0.20.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  }
+}
