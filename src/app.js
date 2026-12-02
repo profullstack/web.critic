@@ -47,7 +47,7 @@ const gateway = createGateway({
   contact: 'mailto:hello@profullstack.com',
   benefits: ['Unlimited cartoon reviews for a day', 'Every length and shape', 'API, CLI and MCP'],
   authenticate: (request) => (isOperator(request) ? true : null),
-  appPaths: ['/health', '/docs', '/llms.txt', '/media', '/cast', '/fonts', '/e', '/episodes'],
+  appPaths: ['/health', '/docs', '/llms.txt', '/media', '/cast', '/fonts', '/e', '/episodes', '/hooks'],
 });
 
 const limiter = throttle({
@@ -59,6 +59,7 @@ const limiter = throttle({
     { path: '/api/v1/review', limit: FREE_PER_DAY(), windowSeconds: 86400, credential: false },
     { path: '/api/v1/cast/generate', limit: Number(process.env.FREE_CRITICS_PER_DAY || 5), windowSeconds: 86400, credential: false },
     { path: '/media/', open: true },
+    { path: '/hooks/', open: true },
     { path: '/fonts/', open: true },
     { path: '/health', open: true },
     { path: '/robots.txt', open: true },
@@ -219,5 +220,13 @@ app.delete('/api/v1/cast/:slug', (c) => {
 });
 
 app.all('/mcp', (c) => handleMcp(c.req.raw, { requester: identify(c.req.raw) }));
+
+/** CoinPay webhook (set by coinpay-onboard). The body is only a hint: the gateway re-reads the checkout session from CoinPay before it mints a pass. */
+app.post('/hooks/coinpay', async (c) => {
+  try { return await gateway.checkoutWebhook(c.req.raw); } catch (e) {
+    console.error('coinpay webhook', String(e?.message || e).slice(0, 200));
+    return c.json({ ok: false }, 400);
+  }
+});
 
 app.notFound(async (c) => (c.req.path.startsWith('/api/') ? c.json({ error: 'not found' }, 404) : c.html('<!doctype html><title>Not here</title><p style="font:20px system-ui;padding:40px">Nothing on this couch. <a href="/">Review a site</a>.</p>', 404)));
