@@ -5,9 +5,21 @@
  */
 const C0MPUTE_TIMEOUT_MS = () => Number(process.env.C0MPUTE_TTS_TIMEOUT_MS || 60_000);
 
+/**
+ * Where c0mpute speech is reached: C0MPUTE_TTS_URL is a full URL (the public
+ * HTTPS route, https://infernetprotocol.com/api/chat/voice/tts, which c0mpute
+ * Apps containers can reach: their sandbox blocks private addresses), or
+ * C0MPUTE_SPEECH_URL is a speech gateway base (`c0mpute speech serve`, /v1/tts).
+ */
+export function c0mputeTtsUrl(env = process.env) {
+  if (env.C0MPUTE_TTS_URL) return env.C0MPUTE_TTS_URL;
+  if (env.C0MPUTE_SPEECH_URL) return env.C0MPUTE_SPEECH_URL.replace(/\/$/, '') + '/v1/tts';
+  return '';
+}
+
 export function voiceStatus(env = process.env) {
   return {
-    c0mpute: !!(env.C0MPUTE_SPEECH_URL && env.C0MPUTE_SPEECH_TOKEN),
+    c0mpute: !!(c0mputeTtsUrl(env) && env.C0MPUTE_SPEECH_TOKEN),
     elevenlabs: !!env.ELEVENLABS_API_KEY,
     openai: !!env.OPENAI_API_KEY,
     offline: env.WEB_CRITIC_OFFLINE === '1',
@@ -15,7 +27,7 @@ export function voiceStatus(env = process.env) {
 }
 
 async function c0mputeSay(text, v, env) {
-  const url = env.C0MPUTE_SPEECH_URL.replace(/\/$/, '') + '/v1/tts';
+  const url = c0mputeTtsUrl(env);
   const res = await fetch(url, {
     method: 'POST',
     headers: { authorization: `Bearer ${env.C0MPUTE_SPEECH_TOKEN}`, 'content-type': 'application/json' },
@@ -75,14 +87,14 @@ export async function say(text, character, env = process.env) {
   const v = character.voice;
   const style = `Cartoon character. ${character.personality?.speech || ''}`.slice(0, 300);
   const order = [];
-  if (env.C0MPUTE_SPEECH_URL && env.C0MPUTE_SPEECH_TOKEN) order.push(() => c0mputeSay(text, v, env));
+  if (c0mputeTtsUrl(env) && env.C0MPUTE_SPEECH_TOKEN) order.push(() => c0mputeSay(text, v, env));
   if (env.ELEVENLABS_API_KEY && v.elevenlabs) order.push(() => elevenSay(text, v, env));
   if (env.OPENAI_API_KEY && v.openai) order.push(() => openaiSay(text, v, env, style));
-  if (!order.length) throw new Error('No voice provider is configured (C0MPUTE_SPEECH_URL/TOKEN, ELEVENLABS_API_KEY or OPENAI_API_KEY).');
+  if (!order.length) throw new Error('No voice provider is configured (C0MPUTE_TTS_URL or C0MPUTE_SPEECH_URL, with C0MPUTE_SPEECH_TOKEN, ELEVENLABS_API_KEY or OPENAI_API_KEY).');
   const errors = [];
   for (const attempt of order) {
     // c0mpute gets one retry: a warm worker can drop a single job
-    for (let i = 0; i < (attempt === order[0] && env.C0MPUTE_SPEECH_URL ? 2 : 1); i++) {
+    for (let i = 0; i < (attempt === order[0] && c0mputeTtsUrl(env) ? 2 : 1); i++) {
       try { return await attempt(); } catch (e) { errors.push(String(e?.message || e).slice(0, 160)); }
     }
   }
