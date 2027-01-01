@@ -50,8 +50,8 @@
     "@profullstack/ai-providers": "0.3.3",
     "@profullstack/footer": "0.7.3",
     "@profullstack/stack": "0.6.2",
-    "@profullstack/throttle": "0.5.2",
-    "@profullstack/x402-gateway": "0.20.0",
+    "@profullstack/throttle": "^0.5.3",
+    "@profullstack/x402-gateway": "^0.25.0",
     "@resvg/resvg-js": "^2.6.2",
     "hono": "^4.13.23",
     "zod": "^4.6.7"
